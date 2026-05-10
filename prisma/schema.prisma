@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LocalityType {
+  BRASIL
+  ESTADO
+  MUNICIPIO
+}
+
+enum RankingSource {
+  IBGE_CENSO_2022
+}
+
+enum SyncStatusValue {
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+model State {
+  id           String         @id @default(cuid())
+  ibgeId       Int            @unique @map("ibge_id")
+  sigla        String         @unique
+  nome         String
+  regiaoId     Int            @map("regiao_id")
+  regiaoSigla  String         @map("regiao_sigla")
+  regiaoNome   String         @map("regiao_nome")
+  municipalities Municipality[]
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  @@map("states")
+}
+
+model Municipality {
+  id        String   @id @default(cuid())
+  ibgeId    Int      @unique @map("ibge_id")
+  nome      String
+  stateId   String   @map("state_id")
+  state     State    @relation(fields: [stateId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([stateId])
+  @@map("municipalities")
+}
+
+model SurnameRanking {
+  id                  String        @id @default(cuid())
+  surnameNormalized   String        @map("surname_normalized")
+  surnameDisplay      String        @map("surname_display")
+  localityType        LocalityType  @map("locality_type")
+  localityIbgeId      Int           @map("locality_ibge_id")
+  localityName        String        @map("locality_name")
+  stateSigla          String?       @map("state_sigla")
+  rank                Int
+  frequency           Int
+  percent             Float
+  source              RankingSource @default(IBGE_CENSO_2022)
+  collectedAt         DateTime      @default(now()) @map("collected_at")
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+
+  @@unique([surnameNormalized, localityType, localityIbgeId, source])
+  @@index([surnameNormalized])
+  @@index([localityType])
+  @@index([localityIbgeId])
+  @@index([stateSigla])
+  @@index([rank])
+  @@index([frequency])
+  @@index([percent])
+  @@map("surname_rankings")
+}
+
+model SyncStatus {
+  id             String          @id @default(cuid())
+  localityType   LocalityType    @map("locality_type")
+  localityIbgeId Int             @map("locality_ibge_id")
+  source         RankingSource   @default(IBGE_CENSO_2022)
+  status         SyncStatusValue
+  totalItems     Int?            @map("total_items")
+  lastPage       Int?            @map("last_page")
+  startedAt      DateTime        @default(now()) @map("started_at")
+  completedAt    DateTime?       @map("completed_at")
+  errorMessage   String?         @map("error_message")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  @@unique([localityType, localityIbgeId, source])
+  @@index([status])
+  @@map("sync_statuses")
+}
