@@ -1,8 +1,8 @@
 # API IBGE Sobrenomes
 
-API backend em Node.js, TypeScript e NestJS para consultar rankings de sobrenomes brasileiros a partir de dados publicos do IBGE, com foco no Censo 2022.
+API backend em Node.js, TypeScript e NestJS para consultar rankings de sobrenomes brasileiros a partir de dados públicos do IBGE, com foco no Censo 2022.
 
-O projeto expoe rankings por Brasil, estado e municipio, alem de consultas por sobrenome em localidades especificas. PostgreSQL pode ser usado como indice persistente para reduzir chamadas ao IBGE, e Redis pode ser usado como cache de respostas.
+O projeto expõe rankings por Brasil, estado e município, além de consultas por sobrenome em localidades específicas. PostgreSQL pode ser usado como índice persistente para reduzir chamadas ao IBGE, e Redis pode ser usado como cache de respostas.
 
 ## Stack
 
@@ -20,13 +20,13 @@ O projeto expoe rankings por Brasil, estado e municipio, alem de consultas por s
 
 - Ranking nacional de sobrenomes.
 - Ranking por estado.
-- Ranking por municipio usando codigo IBGE ou nome do municipio.
-- Busca de um sobrenome no Brasil, em um estado ou em um municipio.
-- Normalizacao de nomes de municipio sem diferenciar acentos, til, cedilha ou caixa.
-- Cache em memoria por padrao, com Redis quando `REDIS_URL` estiver disponivel.
-- Jobs de sincronizacao para popular o indice local em PostgreSQL.
+- Ranking por município usando código IBGE ou nome do município.
+- Busca de um sobrenome no Brasil, em um estado ou em um município.
+- Normalização de nomes de município sem diferenciar acentos, til, cedilha ou caixa.
+- Cache em memória por padrão, com Redis quando `REDIS_URL` estiver disponível.
+- Jobs de sincronização para popular o índice local em PostgreSQL.
 
-## Origem Dos Dados
+## Origem dos Dados
 
 Localidades:
 
@@ -39,7 +39,7 @@ Sobrenomes:
 - `https://servicodados.ibge.gov.br/api/v3/nomes/2022/localidade/0/ranking/sobrenome`
 - `https://servicodados.ibge.gov.br/api/v3/nomes/2022/localidade/{idLocalidade}/ranking/sobrenome`
 
-Os endpoints `v3` de sobrenomes do Censo 2022 foram isolados em `IbgeClientService`, porque a documentacao oficial do IBGE ainda referencia principalmente a API de nomes v2 e dados do Censo 2010.
+Os endpoints `v3` de sobrenomes do Censo 2022 foram isolados em `IbgeClientService`, porque a documentação oficial do IBGE ainda referencia principalmente a API de nomes v2 e dados do Censo 2010.
 
 ## Requisitos
 
@@ -47,7 +47,7 @@ Os endpoints `v3` de sobrenomes do Censo 2022 foram isolados em `IbgeClientServi
 - npm
 - Docker e Docker Compose para rodar com PostgreSQL e Redis
 
-## Configuracao
+## Configuração
 
 Copie o arquivo de exemplo:
 
@@ -55,7 +55,7 @@ Copie o arquivo de exemplo:
 cp .env.example .env
 ```
 
-Variaveis principais:
+Variáveis principais:
 
 ```env
 PORT=3000
@@ -65,16 +65,16 @@ IBGE_API_BASE_URL=https://servicodados.ibge.gov.br/api
 IBGE_CENSUS_YEAR=2022
 ```
 
-Nunca versione `.env`. Use `.env.example` para documentar as variaveis esperadas.
+Nunca versione `.env`. Use `.env.example` para documentar as variáveis esperadas.
 
-## Rodando Com Docker
+## Rodando com Docker
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-A API ficara disponivel em:
+A API ficará disponível em:
 
 ```bash
 http://localhost:3000
@@ -86,15 +86,15 @@ Swagger/OpenAPI:
 http://localhost:3000/docs
 ```
 
-Servicos do Compose:
+Serviços do Compose:
 
 - `api`
 - `postgres`
 - `redis`
 
-## Rodando Localmente
+## Rodando localmente
 
-Para rodar a API fora do Docker, configure `DATABASE_URL` e `REDIS_URL` apontando para servicos acessiveis pela maquina local.
+Para rodar a API fora do Docker, configure `DATABASE_URL` e `REDIS_URL` apontando para serviços acessíveis pela máquina local.
 
 ```bash
 npm install
@@ -103,7 +103,7 @@ npm run prisma:generate
 npm run start:dev
 ```
 
-Build de producao:
+Build de produção:
 
 ```bash
 npm run build
@@ -129,7 +129,7 @@ GET /api/v1/sobrenomes/ranking/municipios/3550308?page=1&limit=30
 GET /api/v1/sobrenomes/ranking/municipios/Sao%20Paulo?uf=SP&page=1&limit=30
 ```
 
-### Consultas Por Sobrenome
+### Consultas por Sobrenome
 
 ```http
 GET /api/v1/sobrenomes/Silva
@@ -140,11 +140,11 @@ GET /api/v1/sobrenomes/Silva/municipios/3550308
 GET /api/v1/sobrenomes/Silva/municipios/Sao%20Paulo?uf=SP
 ```
 
-`localidade 0` representa Brasil. Estados usam codigo IBGE da UF, como `35` para Sao Paulo. Municipios usam codigo IBGE municipal, como `3550308` para Sao Paulo/SP.
+`localidade 0` representa Brasil. Estados usam código IBGE da UF, como `35` para São Paulo. Municípios usam código IBGE municipal, como `3550308` para São Paulo/SP.
 
-Os endpoints de municipio aceitam codigo IBGE ou nome. Quando usar nome, informe `uf` para desambiguar municipios homonimos. A comparacao do nome ignora acentos, til, cedilha, espacos duplicados e diferenca entre maiusculas/minusculas.
+Os endpoints de município aceitam código IBGE ou nome. Quando usar nome, informe `uf` para desambiguar municípios homônimos. A comparação do nome ignora acentos, til, cedilha, espaços duplicados e diferença entre maiúsculas/minúsculas.
 
-## Exemplo De Resposta
+## Exemplo de Resposta
 
 ```json
 {
@@ -169,17 +169,17 @@ Os endpoints de municipio aceitam codigo IBGE ou nome. Quando usar nome, informe
 }
 ```
 
-Quando um sobrenome nao aparece na base publica, a API nao interpreta isso como frequencia zero. A resposta usa:
+Quando um sobrenome não aparece na base pública, a API não interpreta isso como frequência zero. A resposta usa:
 
 ```json
 {
   "found": false,
   "reason": "NOT_FOUND_OR_SUPPRESSED_BY_STATISTICAL_CONFIDENTIALITY",
-  "message": "O sobrenome nao foi encontrado na base publica do IBGE ou pode ter sido omitido por regra de sigilo estatistico."
+  "message": "O sobrenome não foi encontrado na base pública do IBGE ou pode ter sido omitido por regra de sigilo estatístico."
 }
 ```
 
-## Banco De Dados
+## Banco de Dados
 
 Schema Prisma:
 
@@ -195,7 +195,7 @@ npm run prisma:migrate
 npm run prisma:push
 ```
 
-No Docker, a API executa `prisma db push` na inicializacao para manter o schema local alinhado durante esta fase inicial.
+No Docker, a API executa `prisma db push` na inicialização para manter o schema local alinhado durante esta fase inicial.
 
 Tabelas principais:
 
@@ -204,9 +204,9 @@ Tabelas principais:
 - `surname_rankings`
 - `sync_statuses`
 
-## Sincronizacao
+## Sincronização
 
-Os jobs populam o indice local em PostgreSQL. Isso melhora latencia e evita varreduras caras no IBGE durante requests.
+Os jobs populam o índice local em PostgreSQL. Isso melhora latência e evita varreduras caras no IBGE durante requests.
 
 Com npm:
 
@@ -235,13 +235,13 @@ docker compose exec api node dist/src/jobs/sync-sobrenomes.job.js brasil
 docker compose exec api node dist/src/jobs/sync-sobrenomes.job.js estados
 ```
 
-Depois, sincronize municipios por UF conforme demanda:
+Depois, sincronize municípios por UF conforme demanda:
 
 ```bash
 docker compose exec api node dist/src/jobs/sync-sobrenomes.job.js municipios SP
 ```
 
-O job de municipios deve ser usado com cuidado. Ele aceita UF, possui delay configuravel por `SYNC_MUNICIPALITIES_DELAY_MS` e suporta retomada por pagina via `SYNC_START_PAGE`.
+O job de municípios deve ser usado com cuidado. Ele aceita UF, possui delay configurável por `SYNC_MUNICIPALITIES_DELAY_MS` e suporta retomada por página via `SYNC_START_PAGE`.
 
 ## Testes
 
@@ -253,36 +253,36 @@ npm run test:integration
 
 Cobertura atual:
 
-- normalizacao de sobrenomes
-- normalizacao de municipios
+- normalização de sobrenomes
+- normalização de municípios
 - mapeamento do retorno do IBGE
-- paginacao
-- conversao de UF para codigo IBGE
+- paginação
+- conversão de UF para código IBGE
 - cache
 - cliente IBGE com API mockada
 
-## Normalizacao
+## Normalização
 
 Sobrenomes:
 
 - remove acentos
-- converte para minusculas
+- converte para minúsculas
 - aplica trim
-- remove espacos duplicados
-- mantem hifen
-- nao agrupa grafias diferentes
+- remove espaços duplicados
+- mantém hífen
+- não agrupa grafias diferentes
 
-Municipios:
+Municípios:
 
 - remove acentos, til e cedilha
-- converte para minusculas
+- converte para minúsculas
 - aplica trim
-- remove espacos duplicados
+- remove espaços duplicados
 
 Exemplos:
 
-- `Sao Paulo`, `São Paulo`, `sao paulo` e `SÃO PAULO` encontram o mesmo municipio.
-- `Foz do Iguacu` e `Foz do Iguaçu` encontram o mesmo municipio.
+- `Sao Paulo`, `São Paulo`, `sao paulo` e `SÃO PAULO` encontram o mesmo município.
+- `Foz do Iguacu` e `Foz do Iguaçu` encontram o mesmo município.
 - `Souza` e `Sousa` continuam sobrenomes diferentes.
 - `Silva` e `Da Silva` continuam sobrenomes diferentes.
 
@@ -291,18 +291,18 @@ Exemplos:
 TTLs sugeridos:
 
 - estados: 7 dias
-- municipios: 7 dias
+- municípios: 7 dias
 - rankings de sobrenome: 30 dias
 - detalhes de busca de sobrenome: 30 dias
 
-## Limites E Cuidados
+## Limites e Cuidados
 
-- A API externa do IBGE deve ser fonte de sincronizacao ou fallback, nao a base de cada consulta em producao.
-- Consultas nacionais por municipio dependem de indexacao previa.
-- A ausencia de sobrenome pode indicar ausencia na base publica ou omissao por regra de sigilo estatistico.
-- O endpoint v3 de sobrenomes do Censo 2022 foi encontrado empiricamente e pode mudar caso o IBGE altere essa superficie.
+- A API externa do IBGE deve ser fonte de sincronização ou fallback, não a base de cada consulta em produção.
+- Consultas nacionais por município dependem de indexação prévia.
+- A ausência de sobrenome pode indicar ausência na base pública ou omissão por regra de sigilo estatístico.
+- O endpoint v3 de sobrenomes do Censo 2022 foi encontrado empiricamente e pode mudar caso o IBGE altere essa superfície.
 
-## O Que Versionar
+## O que Versionar
 
 Inclua no GitHub:
 
@@ -319,14 +319,14 @@ Inclua no GitHub:
 - arquivos `tsconfig`, Jest e Nest
 - `README.md`
 
-Nao inclua:
+Não inclua:
 
 - `.env`
 - `node_modules/`
 - `dist/`
 - `coverage/`
-- logs e arquivos temporarios
+- logs e arquivos temporários
 
-## Licenca
+## Licença
 
 MIT
